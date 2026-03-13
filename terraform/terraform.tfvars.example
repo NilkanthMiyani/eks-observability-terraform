@@ -1,0 +1,27 @@
+aws_region          = "us-east-1"
+environment         = "production"
+project_name        = "k8s-monitoring"
+vpc_cidr            = "10.0.0.0/16"
+eks_cluster_version = "1.35"
+
+node_group_1_name = "monitoring-group"
+node_group_2_name = "apps-group"
+node_group_1_size = 2
+node_group_2_size = 1
+instance_type     = "t3.medium"
+disk_size         = 50
+
+app_replicas         = 3
+prometheus_retention = "15d"
+
+# Set one of the following securely before apply:
+# grafana_admin_password            = "<set-strong-password>"
+# grafana_admin_password_secret_arn = "arn:aws:secretsmanager:us-east-1:123456789012:secret:grafana-admin"
+
+enable_grafana_ingress_tls     = false
+loki_logs_bucket_force_destroy = false
+
+# Optional TLS/ingress hardening
+# grafana_acm_certificate_arn = "arn:aws:acm:us-east-1:123456789012:certificate/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+# grafana_domain_name         = "grafana.example.com"
+# waf_web_acl_arn             = "arn:aws:wafv2:us-east-1:123456789012:regional/webacl/example/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"

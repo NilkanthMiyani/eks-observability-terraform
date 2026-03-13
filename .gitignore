@@ -1,0 +1,25 @@
+# Terraform state and cache
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+
+# Local variable files with secrets
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+
+# Helm local cache
+**/.helm/*
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# Local test artifacts
+*.tmp
+*.bak

@@ -1,0 +1,100 @@
+prometheus:
+  prometheusSpec:
+    retention: ${retention}
+    
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: gp3
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 50Gi
+    
+    resources:
+      requests:
+        cpu: 500m
+        memory: 2Gi
+      limits:
+        cpu: 1000m
+        memory: 4Gi
+    
+    additionalScrapeConfigs: []
+    
+    remoteWrite: []
+    
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
+alertmanager:
+  enabled: true
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+      limits:
+        cpu: 500m
+        memory: 256Mi
+
+grafana:
+  enabled: true
+  adminPassword: ${admin_password}
+  adminUser: admin
+  
+  persistence:
+    enabled: true
+    type: pvc
+    storageClassName: gp3
+    size: 10Gi
+  
+  env:
+    GF_INSTALL_PLUGINS: grafana-piechart-panel
+    GF_SECURITY_ADMIN_PASSWORD: ${admin_password}
+    GF_SECURITY_ADMIN_USER: admin
+    GF_USERS_ALLOW_SIGN_UP: "false"
+  
+  service:
+    type: ${service_type}
+    port: ${service_port}
+    targetPort: ${service_target_port}
+
+prometheus-node-exporter:
+  enabled: true
+  hostNetwork: true
+
+kube-state-metrics:
+  enabled: true
+
+kubeApiServer:
+  enabled: true
+
+kubeControllerManager:
+  enabled: true
+
+kubeEtcd: 
+  enabled: true
+
+kubeSchedulerAlerting:
+  enabled: true
+
+nodeExporter:
+  enabled: true
+
+prometheus-node-exporter:
+  resources:
+    limits:
+      cpu: 200m
+      memory: 128Mi
+    requests:
+      cpu: 100m
+      memory: 64Mi
+
+kubeStateMetrics:
+  resources:
+    limits:
+      cpu: 200m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi

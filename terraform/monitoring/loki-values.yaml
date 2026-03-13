@@ -1,0 +1,117 @@
+deploymentMode: SimpleScalable
+
+loki:
+  auth_enabled: false
+
+  server:
+    http_listen_port: 3100
+    http_server_read_timeout: 600s
+    http_server_write_timeout: 600s
+
+  commonConfig:
+    replication_factor: 1
+
+  ingester:
+    chunk_idle_period: 3m
+    chunk_retain_period: 1m
+    max_chunk_age: 1h
+    chunk_encoding: snappy
+
+  limits_config:
+    retention_period: 30d
+    enforce_metric_name: false
+    reject_old_samples: true
+    reject_old_samples_max_age: 168h
+
+  schemaConfig:
+    configs:
+      - from: 2024-01-01
+        store: tsdb
+        object_store: s3
+        schema: v13
+        index:
+          prefix: index_
+          period: 24h
+
+  storage:
+    type: s3
+    s3:
+      region: ${aws_region}
+      bucketNames:
+        chunks: ${loki_s3_bucket}
+        ruler: ${loki_s3_bucket}
+        admin: ${loki_s3_bucket}
+
+  compactor:
+    working_directory: /var/loki/compactor
+    retention_enabled: true
+    delete_request_store: s3
+
+serviceAccount:
+  create: true
+  name: ${loki_service_account}
+  annotations:
+    eks.amazonaws.com/role-arn: ${loki_role_arn}
+
+write:
+  replicas: 2
+  persistence:
+    storageClass: gp3
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+read:
+  replicas: 2
+  resources:
+    requests:
+      cpu: 200m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+backend:
+  replicas: 1
+  persistence:
+    storageClass: gp3
+    size: 10Gi
+  resources:
+    requests:
+      cpu: 100m
+      memory: 256Mi
+    limits:
+      cpu: 500m
+      memory: 512Mi
+
+gateway:
+  replicas: 1
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi
+
+# Disable bundled monitoring (we already have kube-prometheus-stack)
+monitoring:
+  selfMonitoring:
+    enabled: false
+    grafanaAgent:
+      installOperator: false
+  lokiCanary:
+    enabled: false
+
+# Disable test pod
+test:
+  enabled: false
+
+# Disable bundled single-binary mode components
+singleBinary:
+  replicas: 0
